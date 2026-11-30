@@ -6,8 +6,8 @@ description: >-
   chart appVersion, which scripts/update-charts.sh bumps from AlexxIT/go2rtc
   releases through the annotation below.
 type: application
-version: 0.1.2
-appVersion: "1.9.15"
+version: 0.1.3
+appVersion: "1.10.0"
 annotations:
   version-source: github-release:AlexxIT/go2rtc
   version-pattern: "s|^v||"

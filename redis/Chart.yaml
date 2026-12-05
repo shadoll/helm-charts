@@ -4,5 +4,5 @@ description: A Helm chart for Redis
 type: application
 annotations:
   version-source: dockerhub-tags:library/redis
-version: 0.1.4
-appVersion: "8.12.0"
+version: 0.1.5
+appVersion: "8.12.1"

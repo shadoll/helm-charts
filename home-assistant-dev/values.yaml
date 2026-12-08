@@ -1,7 +1,7 @@
 home-assistant:
   image:
     # Must match Chart.yaml appVersion — subchart can't access parent's appVersion
-    tag: "2027.1.0.dev202612070218"
+    tag: "2027.1.0.dev202612080217"
 
   hostNetwork: false
 

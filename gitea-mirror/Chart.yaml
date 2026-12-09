@@ -2,8 +2,8 @@ apiVersion: v2
 name: gitea-mirror
 description: Gitea Mirror Helm chart
 type: application
-version: 0.1.71
-appVersion: "3.68.4"
+version: 0.1.72
+appVersion: "3.69.0"
 annotations:
   version-source: github-release:RayLabsHQ/gitea-mirror
   version-pattern: "s|^v||"

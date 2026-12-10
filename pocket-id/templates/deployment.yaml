@@ -33,6 +33,10 @@ spec:
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:v{{ .Chart.AppVersion }}"
@@ -65,7 +69,11 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /app/data
+            - name: cache
+              mountPath: /app/cache
       volumes:
+        - name: cache
+          emptyDir: {}
         - name: data
           persistentVolumeClaim:
             claimName: {{ include "pocket-id.pvcName" . }}

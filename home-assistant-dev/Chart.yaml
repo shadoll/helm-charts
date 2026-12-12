@@ -4,8 +4,8 @@ description: Home Assistant development build - wraps home-assistant chart with 
 type: application
 annotations:
   version-source: dockerhub-dev:homeassistant/home-assistant:^[0-9]+\.[0-9]+\.[0-9]+\.dev[0-9]+$
-version: 0.1.254-dev
-appVersion: "2027.1.0.dev202612110219"
+version: 0.1.255-dev
+appVersion: "2027.1.0.dev202612120218"
 dependencies:
   - name: home-assistant
     version: ">=0.1.0"

@@ -1,6 +1,9 @@
 # Default values for Pocket ID Helm Chart
 image:
   repository: ghcr.io/pocket-id/pocket-id
+  # Image tag. Empty: "v" + the chart appVersion. Set it to pin the version: the daily update of the chart
+  # then changes appVersion only, and the running version changes only when this value changes.
+  tag: ""
   pullPolicy: IfNotPresent
 
 port: 1411

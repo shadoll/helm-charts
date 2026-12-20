@@ -4,7 +4,7 @@ description: Version watch only (not a chart). CloudNativePG operator on the clu
 type: application
 version: 0.0.0
 # Set appVersion by hand to the deployed version.
-appVersion: "1.23.0"
+appVersion: "1.31.0"
 annotations:
   version-source: github-release:cloudnative-pg/cloudnative-pg
   version-pattern: "s|^v||"

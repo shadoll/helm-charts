@@ -4,7 +4,7 @@ description: Version watch only (not a chart). Traefik ingress (clusters hc and 
 type: application
 version: 0.0.0
 # Set appVersion by hand to the deployed version.
-appVersion: "3.5.3"
+appVersion: "3.8.2"
 annotations:
   version-source: github-release:traefik/traefik
   version-pattern: "s|^v||"

@@ -35,6 +35,12 @@ Charts use custom `Chart.yaml` annotations to enable automated upstream version 
 
 `scripts/update-charts.sh` iterates all charts, fetches the latest upstream version, and bumps `appVersion` and `version` (patch increment) in `Chart.yaml` when an update is found. This runs daily via GitHub Actions (`.github/workflows/update-charts.yml`) and optionally sends Signal notifications on updates.
 
+Each chart has an update mode, set by the annotation `update-mode` in `Chart.yaml`:
+- `auto` (default): the script changes `appVersion` and `version`, and Flux deploys the new version. Use it for stable projects.
+- `notify`: the script does not change the chart. It reports the new version, with the release date when the source gives it, and the version that the chart has. The report repeats each day until `appVersion` is updated by hand. Use it for projects that can break at an update.
+
+The daily Signal message has two parts: charts updated automatically, and charts with a new version in `notify` mode.
+
 ### Chart Conventions
 
 - Image tags default to `Chart.AppVersion` (set via `image.tag | default .Chart.AppVersion`)

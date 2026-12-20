@@ -4,5 +4,7 @@ description: A Helm chart for Redis
 type: application
 annotations:
   version-source: dockerhub-tags:library/redis
+  # Data store: a new major version can break the data. Report only.
+  update-mode: notify
 version: 0.1.6
 appVersion: "8.12.2"

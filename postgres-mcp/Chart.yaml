@@ -2,8 +2,11 @@ apiVersion: v2
 name: postgres-mcp
 description: Multi-database Postgres MCP server Helm chart (FreePeak/db-mcp-server)
 type: application
-version: 0.1.5
-appVersion: "1.15.1"
+version: 0.1.6
+appVersion: "1.9.0"
 annotations:
   version-source: github-release:FreePeak/db-mcp-server
   version-pattern: "s|^v||"
+  # Versions 1.13.0 and newer start but never open the SSE port (checked 2026-11-21).
+  # appVersion is the tested version. Report new versions, update by hand after a test.
+  update-mode: notify

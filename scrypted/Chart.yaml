@@ -3,7 +3,12 @@ name: scrypted
 description: >-
   Scrypted camera platform (HomeKit Secure Video bridge). Own chart: one
   Deployment + Service + PVC + Ingress. TEST chart: the image tag is set in
-  values and is not auto-bumped (no version-source annotation on purpose).
+  values. The version is not bumped automatically: update-mode is notify.
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "0.148.5"
+annotations:
+  version-source: github-release:koush/scrypted
+  version-pattern: "s|^v||"
+  # The camera platform can break at an update. Report only. Set image.tag by hand.
+  update-mode: notify

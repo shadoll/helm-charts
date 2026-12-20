@@ -4,5 +4,7 @@ description: A Helm chart for MariaDB
 type: application
 annotations:
   version-source: dockerhub-tags:library/mariadb
+  # Database: a new major version can need a data migration. Report only.
+  update-mode: notify
 version: 0.1.4
 appVersion: "13.1.2"

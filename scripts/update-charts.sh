@@ -10,8 +10,17 @@ ERRORS_FOUND=""
 # Authenticate GitHub API calls when a token is available to avoid the 60/hr
 # unauthenticated rate limit (shared across all Actions runners on the same IP).
 GITHUB_AUTH_HEADER=()
+# Locally, fall back to the gh CLI token when GITHUB_TOKEN is not exported.
+if [ -z "$GITHUB_TOKEN" ] && command -v gh >/dev/null 2>&1; then
+    GITHUB_TOKEN=$(gh auth token 2>/dev/null || true)
+fi
 if [ -n "$GITHUB_TOKEN" ]; then
     GITHUB_AUTH_HEADER=(-H "Authorization: Bearer $GITHUB_TOKEN")
+    # An invalid token makes every API call return 401; drop it rather than fail all charts.
+    if [ "$(curl -s -o /dev/null -w '%{http_code}' "${GITHUB_AUTH_HEADER[@]}" https://api.github.com/rate_limit)" = "401" ]; then
+        echo "Warning: GITHUB_TOKEN is invalid (401), using unauthenticated GitHub API." >&2
+        GITHUB_AUTH_HEADER=()
+    fi
 fi
 
 # Fetch latest version from different sources
@@ -132,7 +141,9 @@ for chart_dir in "$REPO_ROOT"/*/; do
         continue
     fi
 
-    latest_clean=$(apply_pattern "$latest_raw" "$source_pattern")
+    # Check raw value before applying the pattern: prefix patterns (e.g. s|^|sha-|)
+    # would otherwise turn an empty fetch result into a bogus version.
+    [ -n "$latest_raw" ] && latest_clean=$(apply_pattern "$latest_raw" "$source_pattern") || latest_clean=""
 
     if [ -z "$latest_clean" ]; then
         echo "  Error: Could not fetch latest version."

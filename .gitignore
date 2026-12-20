@@ -32,3 +32,4 @@ tmp/
 update_summary.txt
 errors_summary.txt
 pending_summary.txt
+silent_summary.txt

@@ -34,6 +34,11 @@ jobs:
           else
             echo "updates=false" >> $GITHUB_OUTPUT
           fi
+          if [ -f silent_summary.txt ]; then
+            echo "silent=true" >> $GITHUB_OUTPUT
+          else
+            echo "silent=false" >> $GITHUB_OUTPUT
+          fi
           if [ -f pending_summary.txt ]; then
             echo "pending=true" >> $GITHUB_OUTPUT
           else
@@ -46,7 +51,7 @@ jobs:
           fi
 
       - name: Commit and Push Changes
-        if: steps.git-check.outputs.updates == 'true'
+        if: steps.git-check.outputs.updates == 'true' || steps.git-check.outputs.silent == 'true'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"

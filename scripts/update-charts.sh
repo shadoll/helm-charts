@@ -6,6 +6,7 @@
 REPO_ROOT=$(git rev-parse --show-toplevel)
 UPDATES_FOUND=""
 PENDING_FOUND=""
+SILENT_FOUND=""
 ERRORS_FOUND=""
 
 # Authenticate GitHub API calls when a token is available to avoid the 60/hr
@@ -23,6 +24,27 @@ if [ -n "$GITHUB_TOKEN" ]; then
         GITHUB_AUTH_HEADER=()
     fi
 fi
+
+# List all tags of a ghcr.io repository. The registry returns a page at a time (at most 1000 tags),
+# so follow the Link header until there is no next page.
+ghcr_all_tags() {
+    local repo=$1
+    local token=$2
+    local url="https://ghcr.io/v2/${repo}/tags/list?n=1000"
+    local headers body next
+    while [ -n "$url" ]; do
+        headers=$(mktemp)
+        body=$(curl -s -D "$headers" -H "Authorization: Bearer $token" "$url")
+        echo "$body" | jq -r '.tags[]? // empty'
+        next=$(grep -i '^link:' "$headers" | sed -E 's/^[Ll]ink: *<([^>]*)>.*/\1/' | tr -d '\r')
+        rm -f "$headers"
+        case "$next" in
+            "") url="" ;;
+            http*) url="$next" ;;
+            *) url="https://ghcr.io$next" ;;
+        esac
+    done
+}
 
 # Fetch latest version from different sources
 fetch_latest() {
@@ -62,7 +84,7 @@ fetch_latest() {
             local token
             token=$(curl -s "https://ghcr.io/token?scope=repository:${repo}:pull" | jq -r '.token // empty')
             if [ -n "$token" ]; then
-                version=$(curl -s -H "Authorization: Bearer $token" "https://ghcr.io/v2/${repo}/tags/list?n=10000" | jq -r '.tags[]' | grep -E "$pattern" | sort -V -r | head -1)
+                version=$(ghcr_all_tags "$repo" "$token" | grep -E "$pattern" | sort -V -r | head -1)
             fi
             ;;
         "ghcr-tags-build")
@@ -73,8 +95,7 @@ fetch_latest() {
             local token
             token=$(curl -s "https://ghcr.io/token?scope=repository:${repo}:pull" | jq -r '.token // empty')
             if [ -n "$token" ]; then
-                version=$(curl -s -H "Authorization: Bearer $token" "https://ghcr.io/v2/${repo}/tags/list?n=10000" \
-                    | jq -r '.tags[]' \
+                version=$(ghcr_all_tags "$repo" "$token" \
                     | grep -E "$pattern" \
                     | sort -t'-' -k3 -rn \
                     | head -1 \
@@ -130,7 +151,9 @@ bump_version() {
 }
 
 # Main loop through charts
-for chart_dir in "$REPO_ROOT"/*/; do
+# Folders in watch/ have only a Chart.yaml (no templates). They track versions of things that
+# this repository does not deploy as a chart (for example an image pinned in a cluster manifest).
+for chart_dir in "$REPO_ROOT"/*/ "$REPO_ROOT"/watch/*/; do
     chart_yaml="$chart_dir/Chart.yaml"
     [ -f "$chart_yaml" ] || continue
 
@@ -140,7 +163,8 @@ for chart_dir in "$REPO_ROOT"/*/; do
     # Parse metadata
     source_type=$(grep "version-source:" "$chart_yaml" | sed 's/.*version-source: *//' | tr -d ' ' || true)
     source_pattern=$(grep "version-pattern:" "$chart_yaml" | sed 's/.*version-pattern: *//' | sed 's/^"\(.*\)"$/\1/' || true)
-    # update-mode: "auto" (default) changes Chart.yaml. "notify" only reports the new version.
+    # update-mode: "auto" (default) changes Chart.yaml and reports it. "notify" only reports the new version.
+    # "silent" changes Chart.yaml like "auto", but sends no report (for charts that are not in use).
     update_mode=$(grep "update-mode:" "$chart_yaml" | sed -E 's/.*update-mode:[[:space:]]*"?([a-z]*)"?.*/\1/' || true)
     [ -z "$update_mode" ] && update_mode="auto"
     version_exclude=$(grep "version-exclude:" "$chart_yaml" | sed 's/.*version-exclude: *"\([^"]*\)".*/\1/' || true)
@@ -217,7 +241,11 @@ for chart_dir in "$REPO_ROOT"/*/; do
             echo "  Updated values.yaml image.tag"
         fi
 
-        UPDATES_FOUND="$UPDATES_FOUND\n- **$chart_name**: $current_app_version ➔ $latest_clean (Chart v$new_chart_version)"
+        if [ "$update_mode" = "silent" ]; then
+            SILENT_FOUND="$SILENT_FOUND\n- **$chart_name**: $current_app_version ➔ $latest_clean (Chart v$new_chart_version)"
+        else
+            UPDATES_FOUND="$UPDATES_FOUND\n- **$chart_name**: $current_app_version ➔ $latest_clean (Chart v$new_chart_version)"
+        fi
     else
         echo "  Up to date."
     fi
@@ -226,6 +254,10 @@ done
 # Output summary for GH Actions
 if [ -n "$UPDATES_FOUND" ]; then
     echo -e "$UPDATES_FOUND" > "$REPO_ROOT/update_summary.txt"
+fi
+
+if [ -n "$SILENT_FOUND" ]; then
+    echo -e "$SILENT_FOUND" > "$REPO_ROOT/silent_summary.txt"
 fi
 
 if [ -n "$PENDING_FOUND" ]; then

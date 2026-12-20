@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-qdrant
+description: Version watch only (not a chart). The Helm chart qdrant-helm is pinned in k3s (clusters/hc/apps/qdrant/helmrelease.yaml).
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "1.18.2"
+annotations:
+  version-source: github-release:qdrant/qdrant
+  version-pattern: "s|^v||"
+  # Vector database with data. Report only.
+  update-mode: notify

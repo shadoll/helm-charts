@@ -39,6 +39,12 @@ Each chart has an update mode, set by the annotation `update-mode` in `Chart.yam
 - `auto` (default): the script changes `appVersion` and `version`, and Flux deploys the new version. Use it for stable projects.
 - `notify`: the script does not change the chart. It reports the new version, with the release date when the source gives it, and the version that the chart has. The report repeats each day until `appVersion` is updated by hand. Use it for projects that can break at an update.
 
+- `silent`: the script changes the chart like `auto`, but sends no report. Use it for charts that are not deployed (the chart stays fresh).
+
+Rule: databases and data stores (MariaDB, Redis, Postgres, Qdrant, Garage, Jellyfin) use `notify`, in every cluster.
+
+The folder `watch/` holds version watches: a `Chart.yaml` with the annotations only, for things that are not charts of this repository (for example the image that a cluster manifest pins). Set `appVersion` there by hand to the deployed version.
+
 The daily Signal message has two parts: charts updated automatically, and charts with a new version in `notify` mode.
 
 ### Chart Conventions

@@ -1,0 +1,11 @@
+apiVersion: v2
+name: watch-postgres
+description: Version watch only (not a chart). The CloudNativePG cluster in k3s (clusters/hc/apps/postgres/cluster.yaml) pins this image.
+type: application
+version: 0.0.0
+# Set appVersion by hand to the version in the pinned image (imageName in cluster.yaml).
+appVersion: "16.15"
+annotations:
+  version-source: ghcr-tags:cloudnative-pg/postgresql:^16\.[0-9]+$
+  # Database: report new minor versions of the major 16. A major version is a decision for the owner.
+  update-mode: notify

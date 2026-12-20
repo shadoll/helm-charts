@@ -1,6 +1,6 @@
 image:
   repository: docker.gitea.com/gitea-mcp-server
-  tag: latest
+  tag: ""  # empty: use Chart.appVersion
   pullPolicy: IfNotPresent
 
 command: ["/app/gitea-mcp"]

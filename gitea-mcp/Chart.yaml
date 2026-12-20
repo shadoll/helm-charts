@@ -2,5 +2,8 @@ apiVersion: v2
 name: gitea-mcp
 description: Gitea MCP server Helm chart
 type: application
-version: 0.1.1
-appVersion: "1.6.0"
+version: 0.1.2
+appVersion: "1.14.0"
+annotations:
+  version-source: dockerhub-tags:gitea/gitea-mcp-server
+  # Same image as docker.gitea.com/gitea-mcp-server. Gitea has no built-in MCP server (checked 2026-12-20).

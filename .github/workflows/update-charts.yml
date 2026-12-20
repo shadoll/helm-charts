@@ -34,6 +34,11 @@ jobs:
           else
             echo "updates=false" >> $GITHUB_OUTPUT
           fi
+          if [ -f pending_summary.txt ]; then
+            echo "pending=true" >> $GITHUB_OUTPUT
+          else
+            echo "pending=false" >> $GITHUB_OUTPUT
+          fi
           if [ -f errors_summary.txt ]; then
             echo "errors=true" >> $GITHUB_OUTPUT
           else
@@ -50,8 +55,8 @@ jobs:
           git pull --rebase origin main
           git push
 
-      - name: Send Signal Notification (Updates)
-        if: steps.git-check.outputs.updates == 'true'
+      - name: Send Signal Notification (Updates and new versions)
+        if: steps.git-check.outputs.updates == 'true' || steps.git-check.outputs.pending == 'true'
         env:
           SIGNAL_URL: ${{ secrets.SIGNAL_URL }}
           SIGNAL_SENDER: ${{ secrets.SIGNAL_SENDER }}
@@ -61,8 +66,18 @@ jobs:
             echo "Signal secrets not fully configured, skipping notification."
             exit 0
           fi
-          SUMMARY=$(cat update_summary.txt)
-          MESSAGE=$(printf '🚀 Helm Charts Updated\n\n%s\n\nView changes: https://github.com/shadoll/helm-charts/commits/main' "$SUMMARY")
+          MESSAGE=""
+          if [ -f update_summary.txt ]; then
+            MESSAGE=$(printf '🚀 Updated automatically (update-mode: auto)\n%s\n\nView changes: https://github.com/shadoll/helm-charts/commits/main' "$(cat update_summary.txt)")
+          fi
+          if [ -f pending_summary.txt ]; then
+            PENDING=$(printf 'ℹ️ New versions, not updated (update-mode: notify)\n%s\n\nUpdate appVersion in the Chart.yaml by hand when ready. This message repeats each day until then.' "$(cat pending_summary.txt)")
+            if [ -n "$MESSAGE" ]; then
+              MESSAGE=$(printf '%s\n\n%s' "$MESSAGE" "$PENDING")
+            else
+              MESSAGE="$PENDING"
+            fi
+          fi
 
           PAYLOAD=$(jq -n \
             --arg msg "$MESSAGE" \

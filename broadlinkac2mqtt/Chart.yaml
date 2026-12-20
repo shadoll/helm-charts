@@ -7,3 +7,5 @@ appVersion: "1.6.0"
 annotations:
   version-source: github-release:ArtemVladimirov/broadlinkac2mqtt
   version-pattern: "s|^v||"
+  # The upstream project is not stable. Report new versions, update appVersion by hand.
+  update-mode: notify

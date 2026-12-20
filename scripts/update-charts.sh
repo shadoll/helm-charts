@@ -5,6 +5,7 @@
 # Repository Root
 REPO_ROOT=$(git rev-parse --show-toplevel)
 UPDATES_FOUND=""
+PENDING_FOUND=""
 ERRORS_FOUND=""
 
 # Authenticate GitHub API calls when a token is available to avoid the 60/hr
@@ -87,6 +88,21 @@ fetch_latest() {
     echo "$version"
 }
 
+# Publication date (YYYY-MM-DD) of the latest version, when the source gives it.
+# Only github-release gives a date. For other sources the output is empty.
+fetch_release_date() {
+    local source_type=$1
+    local source_data=$2
+    case "$source_type" in
+        "github-release")
+            curl -sL "${GITHUB_AUTH_HEADER[@]}" "https://api.github.com/repos/$source_data/releases/latest" | jq -r '.published_at // empty' | cut -c1-10
+            ;;
+        *)
+            echo ""
+            ;;
+    esac
+}
+
 # Apply sed pattern if provided
 apply_pattern() {
     local version=$1
@@ -124,6 +140,9 @@ for chart_dir in "$REPO_ROOT"/*/; do
     # Parse metadata
     source_type=$(grep "version-source:" "$chart_yaml" | sed 's/.*version-source: *//' | tr -d ' ' || true)
     source_pattern=$(grep "version-pattern:" "$chart_yaml" | sed 's/.*version-pattern: *//' | sed 's/^"\(.*\)"$/\1/' || true)
+    # update-mode: "auto" (default) changes Chart.yaml. "notify" only reports the new version.
+    update_mode=$(grep "update-mode:" "$chart_yaml" | sed -E 's/.*update-mode:[[:space:]]*"?([a-z]*)"?.*/\1/' || true)
+    [ -z "$update_mode" ] && update_mode="auto"
     version_exclude=$(grep "version-exclude:" "$chart_yaml" | sed 's/.*version-exclude: *"\([^"]*\)".*/\1/' || true)
     current_app_version=$(grep "^appVersion:" "$chart_yaml" | head -1 | sed 's/.*appVersion: *"\([^"]*\)".*/\1/' || true)
     current_chart_version=$(grep "^version:" "$chart_yaml" | head -1 | sed 's/.*version: *//' | tr -d ' ' || true)
@@ -157,6 +176,18 @@ for chart_dir in "$REPO_ROOT"/*/; do
     fi
 
     echo "  Current: $current_app_version | Latest: $latest_clean"
+
+    # Notify only: report each run until the chart is updated by hand. Do not change files.
+    if [ "$update_mode" = "notify" ]; then
+        if [ "$current_app_version" != "$latest_clean" ]; then
+            release_date=$(fetch_release_date "${source_type%%:*}" "${source_type#*:}")
+            echo "  Notify only: new version $latest_clean (chart has $current_app_version)"
+            PENDING_FOUND="$PENDING_FOUND\n- **$chart_name**: new version $latest_clean${release_date:+ (released $release_date)}, chart has $current_app_version"
+        else
+            echo "  Up to date (notify only)."
+        fi
+        continue
+    fi
 
     # Compare and Update
     if [ "$current_app_version" != "$latest_clean" ]; then
@@ -195,6 +226,10 @@ done
 # Output summary for GH Actions
 if [ -n "$UPDATES_FOUND" ]; then
     echo -e "$UPDATES_FOUND" > "$REPO_ROOT/update_summary.txt"
+fi
+
+if [ -n "$PENDING_FOUND" ]; then
+    echo -e "$PENDING_FOUND" > "$REPO_ROOT/pending_summary.txt"
 fi
 
 if [ -n "$ERRORS_FOUND" ]; then

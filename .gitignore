@@ -31,3 +31,4 @@ tmp/
 *.bak
 update_summary.txt
 errors_summary.txt
+pending_summary.txt

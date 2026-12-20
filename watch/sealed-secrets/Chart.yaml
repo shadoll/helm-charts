@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-sealed-secrets
+description: Version watch only (not a chart). Sealed Secrets controller (clusters hc and rh).
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "0.41.2"
+annotations:
+  version-source: github-release:bitnami-labs/sealed-secrets
+  version-pattern: "s|^v||"
+  # All secrets depend on it. Report only.
+  update-mode: notify

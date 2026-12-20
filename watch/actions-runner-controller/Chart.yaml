@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-actions-runner-controller
+description: Version watch only (not a chart). GitHub Actions runner controller (clusters hc and rh).
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "0.13.1"
+annotations:
+  version-source: github-release:actions/actions-runner-controller
+  version-pattern: "s|^gha-runner-scale-set-||"
+  # Report only.
+  update-mode: notify

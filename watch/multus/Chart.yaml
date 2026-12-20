@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-multus
+description: Version watch only (not a chart). Multus CNI on the cluster hc (image stable-thick; rh uses snapshot-thick).
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "4.3.2"
+annotations:
+  version-source: github-release:k8snetworkplumbingwg/multus-cni
+  version-pattern: "s|^v||"
+  # Pod network. Report only.
+  update-mode: notify

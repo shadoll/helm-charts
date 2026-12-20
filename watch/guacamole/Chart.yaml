@@ -1,0 +1,11 @@
+apiVersion: v2
+name: watch-guacamole
+description: Version watch only (not a chart). Apache Guacamole (rh: guacamole and guacd, hc: guacd of termix).
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "1.6.0"
+annotations:
+  version-source: dockerhub-tags:guacamole/guacd
+  # Report only.
+  update-mode: notify

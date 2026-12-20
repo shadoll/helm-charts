@@ -1,0 +1,11 @@
+apiVersion: v2
+name: watch-mariadb-12
+description: Version watch only (not a chart). MariaDB image mariadb:12.3 of the apps dalnoboy, shkafnik and vintage on the cluster rh.
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "12.3"
+annotations:
+  version-source: dockerhub-tags-pattern:library/mariadb:^12\.[0-9]+$
+  # Database. Report new minor versions of the major 12. Report only.
+  update-mode: notify

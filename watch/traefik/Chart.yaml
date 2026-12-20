@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-traefik
+description: Version watch only (not a chart). Traefik ingress (clusters hc and rh). The Helm chart version is pinned in k3s.
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "3.5.3"
+annotations:
+  version-source: github-release:traefik/traefik
+  version-pattern: "s|^v||"
+  # Ingress controller. Report only.
+  update-mode: notify

@@ -1,0 +1,11 @@
+apiVersion: v2
+name: watch-qdrant-mcp
+description: Version watch only (not a chart). qdrant-full-mcp from PyPI, pinned in clusters/hc/mcp/qdrant/deployment.yaml.
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "0.4.1"
+annotations:
+  version-source: pypi:qdrant-full-mcp
+  # Report only. Change the pin after a test.
+  update-mode: notify

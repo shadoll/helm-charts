@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-flux
+description: Version watch only (not a chart). Flux controllers (clusters hc and rh).
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "2.7.5"
+annotations:
+  version-source: github-release:fluxcd/flux2
+  version-pattern: "s|^v||"
+  # GitOps controllers. Report only.
+  update-mode: notify

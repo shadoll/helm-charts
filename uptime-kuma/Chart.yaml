@@ -6,3 +6,5 @@ version: 0.1.18
 appVersion: "2.5.13"
 annotations:
   version-source: github-release:louislam/uptime-kuma
+  # Not deployed in any cluster. Keep the chart fresh, send no report.
+  update-mode: silent

@@ -56,6 +56,9 @@ fetch_latest() {
         "github-release")
             version=$(curl -sL "${GITHUB_AUTH_HEADER[@]}" "https://api.github.com/repos/$source_data/releases/latest" | jq -r '.tag_name // empty')
             ;;
+        "pypi")
+            version=$(curl -s "https://pypi.org/pypi/$source_data/json" | jq -r '.info.version // empty')
+            ;;
         "github-sha")
             local repo="${source_data%%:*}"
             local branch="${source_data#*:}"
@@ -117,6 +120,9 @@ fetch_release_date() {
     case "$source_type" in
         "github-release")
             curl -sL "${GITHUB_AUTH_HEADER[@]}" "https://api.github.com/repos/$source_data/releases/latest" | jq -r '.published_at // empty' | cut -c1-10
+            ;;
+        "pypi")
+            curl -s "https://pypi.org/pypi/$source_data/json" | jq -r '.releases[.info.version][0].upload_time // empty' | cut -c1-10
             ;;
         *)
             echo ""

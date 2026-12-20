@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-cloudnative-pg-hc
+description: Version watch only (not a chart). CloudNativePG operator on the cluster hc.
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "1.23.0"
+annotations:
+  version-source: github-release:cloudnative-pg/cloudnative-pg
+  version-pattern: "s|^v||"
+  # Operator of the PostgreSQL clusters. Report only.
+  update-mode: notify

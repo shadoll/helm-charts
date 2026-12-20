@@ -1,0 +1,12 @@
+apiVersion: v2
+name: watch-agentgateway
+description: Version watch only (not a chart). AgentGateway on the cluster hc.
+type: application
+version: 0.0.0
+# Set appVersion by hand to the deployed version.
+appVersion: "1.7.0"
+annotations:
+  version-source: github-release:agentgateway/agentgateway
+  version-pattern: "s|^v||"
+  # Report only.
+  update-mode: notify

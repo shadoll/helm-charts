@@ -45,6 +45,10 @@ Rule: databases and data stores (MariaDB, Redis, Postgres, Qdrant, Garage, Jelly
 
 The folder `watch/` holds version watches: a `Chart.yaml` with the annotations only, for things that are not charts of this repository (for example the image that a cluster manifest pins). Set `appVersion` there by hand to the deployed version.
 
+Sources of `version-source`: `github-release`, `github-sha`, `dockerhub-tags`, `dockerhub-tags-pattern`, `dockerhub-dev`, `ghcr-tags`, `ghcr-tags-build`, `pypi`.
+
+Not tracked on purpose: the apps of the owner (`shamon`, `shatore`, `shamess`, `cv`, `hub`, `dalnoboy`, `shkafnik`, `vintage`, the images `redmine-mcp`, `jira-redmine-proxy`, `mcp-key-guard`), the charts that Flux updates by itself (`vmagent`, `victoria-metrics-k8s-stack`: the version range `>=0.1.0`), and base images such as `nginx:alpine`, `python`, `socat`, `postgres:16-alpine`. The timemachine image has the tag `smb` only. The charts `ntfy`, `uptime-kuma` and `qdrant-mcp` are not deployed (`silent`).
+
 The daily Signal message has two parts: charts updated automatically, and charts with a new version in `notify` mode.
 
 ### Chart Conventions

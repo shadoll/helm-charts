@@ -6,4 +6,6 @@ version: 0.1.25
 appVersion: "2.38.4"
 annotations:
   version-source: github-release:binwiederhier/ntfy
+  # Not deployed in any cluster. Keep the chart fresh, send no report.
+  update-mode: silent
   version-pattern: "s|^v||"

@@ -4,7 +4,7 @@ description: Version watch only (not a chart). The Helm chart qdrant-helm is pin
 type: application
 version: 0.0.0
 # Set appVersion by hand to the deployed version.
-appVersion: "1.19.2"
+appVersion: "1.20.3"
 annotations:
   version-source: github-release:qdrant/qdrant
   version-pattern: "s|^v||"

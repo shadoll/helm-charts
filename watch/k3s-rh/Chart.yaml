@@ -4,7 +4,7 @@ description: Version watch only (not a chart). k3s on the cluster rh.
 type: application
 version: 0.0.0
 # Set appVersion by hand to the deployed version.
-appVersion: "v1.34.4+k3s1"
+appVersion: "v1.34.13+k3s1"
 annotations:
   version-source: github-release:k3s-io/k3s
   # Kubernetes. A minor version is a decision for the owner. Report only.

@@ -2,8 +2,8 @@ apiVersion: v2
 name: esphome
 description: ESPHome Helm chart
 type: application
-version: 0.1.39
-appVersion: "2026.12.1"
+version: 0.1.40
+appVersion: "2026.12.2"
 annotations:
   version-source: github-release:esphome/esphome
   version-pattern: "s|^v||"

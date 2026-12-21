@@ -2,8 +2,8 @@ apiVersion: v2
 name: pocket-id
 description: Pocket ID Helm chart
 type: application
-version: 0.3.0
-appVersion: "3.2.0"
+version: 0.3.1
+appVersion: "3.3.0"
 annotations:
   version-source: github-release:pocket-id/pocket-id
   version-pattern: "s|^v||"

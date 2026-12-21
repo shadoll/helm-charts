@@ -181,6 +181,48 @@ spec:
               mountPath: /etc/coredns
               readOnly: true
         {{- end }}
+        {{- if .Values.monitor.enabled }}
+        - name: monitor
+          image: {{ .Values.monitor.image | default (printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion)) }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                now=$(date +%s); bad=""
+                for ip in $WATCH_PEERS; do
+                  hs=$(wg show {{ .Values.wireguard.interface }} dump | awk -v ip="$ip" 'NR>1 && $4==ip {print $5}')
+                  if [ -z "$hs" ] || [ "$hs" = 0 ] || [ $((now-hs)) -gt $MAX_AGE ]; then bad="$bad $ip"; fi
+                done
+                if [ -z "$bad" ]; then
+                  curl -fsS -m 10 -X POST "$PUSH_URL" >/dev/null || echo "push failed"
+                else
+                  echo "handshake too old:$bad"
+                  curl -fsS -m 10 -X POST -G --data-urlencode "status=down" --data-urlencode "error=handshake too old:$bad" "$PUSH_URL" >/dev/null || echo "push failed"
+                fi
+                sleep $INTERVAL
+              done
+          env:
+            - name: WATCH_PEERS
+              value: {{ join " " .Values.monitor.watchPeers | quote }}
+            - name: MAX_AGE
+              value: {{ .Values.monitor.maxAgeSeconds | quote }}
+            - name: INTERVAL
+              value: {{ .Values.monitor.interval | quote }}
+            - name: PUSH_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.monitor.existingSecret }}
+                  key: {{ .Values.monitor.secretKey }}
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_ADMIN"]
+          resources:
+            {{- toYaml .Values.monitor.resources | nindent 12 }}
+        {{- end }}
       volumes:
         {{- if .Values.persistence.data.enabled }}
         - name: data

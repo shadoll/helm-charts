@@ -120,6 +120,20 @@ dns:
   #        names: ["rdp.internal", "rdp.shkafnik.internal"]
   resources: {}
 
+# Health check (a container in the pod). It sends a heartbeat to a push monitor (for example
+# Probara) when each watched peer made a handshake in the last maxAgeSeconds. When one peer is
+# too old, it sends the status "down" with the peer address. It watches the whole way: the UDP
+# port, the key and the tunnel. Use a peer that is always online (a router).
+monitor:
+  enabled: false
+  image: ""            # empty: the image of the dashboard (it has wg and curl)
+  interval: 60         # seconds between the checks
+  maxAgeSeconds: 240   # the oldest accepted handshake
+  watchPeers: []       # AllowedIPs of the watched peers, for example ["10.8.0.250/32"]
+  existingSecret: ""   # secret with the full push URL (it holds the token)
+  secretKey: pushUrl
+  resources: {}
+
 service:
   type: ClusterIP
 

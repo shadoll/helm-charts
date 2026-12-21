@@ -1,0 +1,24 @@
+{{- range $key, $suffix := dict "data" "data" "wireguard" "wireguard" }}
+{{- $p := index $.Values.persistence $key }}
+{{- if and $p.enabled (eq $p.type "pvc") (not $p.existingClaim) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "wgdashboard.fullname" $ }}-{{ $suffix }}
+  labels:
+    {{- include "wgdashboard.labels" $ | nindent 4 }}
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    {{- toYaml $p.accessModes | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ $p.size | quote }}
+  {{- if $p.storageClass }}
+  storageClassName: {{ $p.storageClass | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}

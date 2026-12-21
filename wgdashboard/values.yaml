@@ -1,0 +1,133 @@
+# Default values for wgdashboard.
+
+image:
+  repository: ghcr.io/wgdashboard/wgdashboard
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Secret must contain these keys. Charts never create secrets.
+#   username          the login of the administrator of the dashboard
+#   password          the password of the administrator (the image hashes it at the start)
+#   databasePassword  the password of the database user (only for postgresql)
+existingSecret: ""
+secretKeys:
+  username: username
+  password: password
+  databasePassword: databasePassword
+
+web:
+  # The port of the web interface (the variable wgd_port of the image).
+  port: 10086
+
+wireguard:
+  # The UDP port of the first interface. It is set in the interface (in the dashboard),
+  # and here it is only opened in the pod and on the host.
+  port: 51830
+  # Open the UDP port on the host address of the node (hostPort).
+  hostPort: true
+  # The address or the name that the clients use as the endpoint.
+  publicEndpoint: ""
+  # DNS for the clients. Empty: the client files have no DNS line.
+  globalDns: ""
+  # Name of the interface that the dashboard makes (the file /etc/wireguard/<name>.conf).
+  interface: wg0
+
+database:
+  # sqlite or postgresql
+  type: sqlite
+  host: ""
+  port: 5432
+  username: ""
+
+timezone: UTC
+
+# The pod network. Use hostNetwork only if you accept that the dashboard controls the
+# network of the node.
+hostNetwork: false
+# Multus attachments as a list of strings "namespace/name" or "namespace/name@ifname".
+# Each one gives an extra interface (net1, net2, ...) in the pod.
+multus:
+  attachments: []
+
+# An init container sets net.ipv4.ip_forward=1 in the network namespace of the pod
+# (it needs a privileged container, but only for this step).
+ipForward:
+  enabled: true
+  image: busybox:1.37
+
+# The firewall of the pod. It is made as code from the groups below, and it is applied
+# by an init container (iptables-restore) before the dashboard starts.
+# Rule of the design: default deny. A client reaches a destination only if its source
+# address is in a group and the destination is in the same group.
+# Keep the field PostUp of the interface file empty: a rule that is added by PostUp
+# must not open the network. The forward chain ends with DROP, so a rule that is
+# appended later is not reached. A rule that is inserted at the top is not stopped.
+firewall:
+  enabled: true
+  image: ""            # default: the image of the dashboard (it has iptables)
+  clientInterface: wg0
+  # The interface of the pod network (the web interface and the UDP port are open only here).
+  publicInterface: eth0
+  # NAT (MASQUERADE) for the traffic that leaves by the interface. Use it when the
+  # hosts in that network do not have a route back to the VPN subnets.
+  nat:
+    - interface: net1
+      sources:
+        - 10.8.0.0/22
+  # groups[].sources: the source addresses (the peers). groups[].destinations: the
+  # networks or hosts that the sources reach.
+  groups: []
+  #  - name: admin
+  #    sources: ["10.8.0.240/28"]
+  #    destinations: ["192.168.100.0/22"]
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: wgd.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+persistence:
+  data:
+    enabled: true
+    type: pvc # or hostPath
+    hostPath: /srv/data/wgdashboard/data
+    existingClaim: ""
+    size: 1Gi
+    accessModes:
+      - ReadWriteOnce
+    storageClass: ""
+  wireguard:
+    enabled: true
+    type: pvc # or hostPath
+    hostPath: /srv/data/wgdashboard/wireguard
+    existingClaim: ""
+    size: 100Mi
+    accessModes:
+      - ReadWriteOnce
+    storageClass: ""
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi

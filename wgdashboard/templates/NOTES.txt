@@ -1,0 +1,6 @@
+WGDashboard {{ .Chart.AppVersion }} is installed.
+
+1. Create the interface {{ .Values.wireguard.interface }} in the dashboard with the port {{ .Values.wireguard.port }}.
+2. Keep the fields PostUp and PostDown of the interface empty. The firewall of the pod is made
+   from the values (firewall.groups), not by the dashboard.
+3. Check the rules: kubectl exec deploy/{{ include "wgdashboard.fullname" . }} -- iptables -S WGD-FW

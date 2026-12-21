@@ -1,0 +1,11 @@
+apiVersion: v2
+name: wgdashboard
+description: A Helm chart for WGDashboard (web interface for WireGuard) with a firewall that is made from the groups in the values
+type: application
+annotations:
+  version-source: github-release:WGDashboard/WGDashboard
+  # Internet-facing network service that runs commands as root: an update can
+  # break the VPN, and the project has many security fixes. Report only.
+  update-mode: notify
+version: 0.1.0
+appVersion: "v4.3.5"

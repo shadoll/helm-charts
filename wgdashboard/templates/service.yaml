@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "wgdashboard.fullname" . }}
+  labels:
+    {{- include "wgdashboard.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: web
+      port: {{ .Values.web.port }}
+      targetPort: web
+      protocol: TCP
+  selector:
+    {{- include "wgdashboard.selectorLabels" . | nindent 4 }}

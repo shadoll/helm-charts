@@ -1,0 +1,52 @@
+{{- if .Values.firewall.enabled }}
+{{- $wg := .Values.firewall.clientInterface -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wgdashboard.fullname" . }}-firewall
+  labels:
+    {{- include "wgdashboard.labels" . | nindent 4 }}
+data:
+  rules.v4: |
+    # Made by the chart from the values (firewall.groups). Do not edit in the pod.
+    *filter
+    :INPUT DROP [0:0]
+    :FORWARD DROP [0:0]
+    :OUTPUT ACCEPT [0:0]
+    :WGD-FW - [0:0]
+    # The clients do not reach the pod itself (the dashboard).
+    -A INPUT -i lo -j ACCEPT
+    -A INPUT -i {{ $wg }} -j DROP
+    -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+    -A INPUT -p icmp -j ACCEPT
+    -A INPUT -i {{ .Values.firewall.publicInterface }} -p udp --dport {{ .Values.wireguard.port }} -j ACCEPT
+    -A INPUT -i {{ .Values.firewall.publicInterface }} -p tcp --dport {{ .Values.web.port }} -j ACCEPT
+    # The forward chain ends with DROP in its own chain. A rule that is appended later
+    # (for example by PostUp) comes after the jump and is not reached.
+    -A FORWARD -j WGD-FW
+    -A WGD-FW -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+    {{- range .Values.firewall.groups }}
+    {{- $g := . }}
+    {{- range $s := $g.sources }}
+    {{- range $d := $g.destinations }}
+    -A WGD-FW -i {{ $wg }} -s {{ $s }} -d {{ $d }} -m comment --comment "{{ $g.name }}" -j ACCEPT
+    {{- end }}
+    {{- end }}
+    {{- end }}
+    -A WGD-FW -j DROP
+    COMMIT
+    {{- if .Values.firewall.nat }}
+    *nat
+    :PREROUTING ACCEPT [0:0]
+    :INPUT ACCEPT [0:0]
+    :OUTPUT ACCEPT [0:0]
+    :POSTROUTING ACCEPT [0:0]
+    {{- range .Values.firewall.nat }}
+    {{- $n := . }}
+    {{- range $s := $n.sources }}
+    -A POSTROUTING -s {{ $s }} -o {{ $n.interface }} -j MASQUERADE
+    {{- end }}
+    {{- end }}
+    COMMIT
+    {{- end }}
+{{- end }}

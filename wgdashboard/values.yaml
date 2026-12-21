@@ -19,6 +19,18 @@ secretKeys:
   password: password
   databasePassword: databasePassword
 
+# Login of the administrator with OIDC (for example Pocket ID).
+# The secret must have one key with the file wg-dashboard-oidc-providers.json:
+#   {"Admin":{"Provider":{"client_id":"...","client_secret":"...","issuer":"https://id.example.com"}},
+#    "Client":{"Provider":{"client_id":"","client_secret":"","issuer":""}}}
+# WARNING: the dashboard gives the admin role to EVERY user that the provider lets in.
+# Limit the client at the provider to a small group.
+oidc:
+  enabled: false
+  existingSecret: ""
+  secretKey: providers.json
+  image: busybox:1.37
+
 web:
   # The port of the web interface (the variable wgd_port of the image).
   port: 10086

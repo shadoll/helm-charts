@@ -30,7 +30,7 @@ spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       {{- end }}
-      {{- if or .Values.ipForward.enabled .Values.firewall.enabled }}
+      {{- if or .Values.ipForward.enabled .Values.firewall.enabled .Values.oidc.enabled }}
       initContainers:
         {{- if .Values.ipForward.enabled }}
         - name: ip-forward
@@ -38,6 +38,24 @@ spec:
           command: ["sh", "-c", "sysctl -w net.ipv4.ip_forward=1"]
           securityContext:
             privileged: true
+        {{- end }}
+        {{- if .Values.oidc.enabled }}
+        # Copy the OIDC file from the secret to /data at each start, and turn the admin login on.
+        - name: oidc
+          image: {{ .Values.oidc.image }}
+          command:
+            - sh
+            - -c
+            - |
+              cp /oidc/{{ .Values.oidc.secretKey }} /data/wg-dashboard-oidc-providers.json
+              chmod 600 /data/wg-dashboard-oidc-providers.json
+              grep -q '^\[OIDC\]' /data/wg-dashboard.ini 2>/dev/null || printf '\n[OIDC]\nadmin_enable = true\n' >> /data/wg-dashboard.ini
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: oidc
+              mountPath: /oidc
+              readOnly: true
         {{- end }}
         {{- if .Values.firewall.enabled }}
         - name: firewall
@@ -135,6 +153,11 @@ spec:
         {{- if .Values.persistence.wireguard.enabled }}
         - name: wireguard
           {{- include "wgdashboard.volumeSource" (dict "root" . "key" "wireguard" "suffix" "wireguard") | nindent 10 }}
+        {{- end }}
+        {{- if .Values.oidc.enabled }}
+        - name: oidc
+          secret:
+            secretName: {{ .Values.oidc.existingSecret }}
         {{- end }}
         {{- if .Values.firewall.enabled }}
         - name: firewall

@@ -99,6 +99,27 @@ firewall:
   #    sources: ["10.8.0.240/28"]
   #    destinations: ["192.168.100.0/22"]
 
+# DNS server in the pod (CoreDNS, a second container). It listens in the VPN network
+# (the clients use the address of the interface wg0). The answers for the zone depend on the
+# source address of the client (views). The other names go to the upstream servers.
+dns:
+  enabled: false
+  image: rancher/mirrored-coredns-coredns:1.15.0   # the same image as the CoreDNS of k3s
+  zone: internal
+  upstream:
+    - 1.1.1.1
+    - 9.9.9.9
+  # views[].sources: the networks of the clients. views[].hosts: the records of the view.
+  # The first view that matches the source address answers. The clients that match no view
+  # get the answer REFUSED for the zone.
+  views: []
+  #  - name: shkafnik
+  #    sources: ["10.8.1.0/24"]
+  #    hosts:
+  #      - ip: 192.168.100.121
+  #        names: ["rdp.internal", "rdp.shkafnik.internal"]
+  resources: {}
+
 service:
   type: ClusterIP
 

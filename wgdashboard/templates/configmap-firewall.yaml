@@ -16,6 +16,11 @@ data:
     :WGD-FW - [0:0]
     # The clients do not reach the pod itself (the dashboard).
     -A INPUT -i lo -j ACCEPT
+    {{- if .Values.dns.enabled }}
+    # DNS for the clients, on the address of the interface only.
+    -A INPUT -i {{ $wg }} -p udp --dport 53 -j ACCEPT
+    -A INPUT -i {{ $wg }} -p tcp --dport 53 -j ACCEPT
+    {{- end }}
     -A INPUT -i {{ $wg }} -j DROP
     -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
     -A INPUT -p icmp -j ACCEPT

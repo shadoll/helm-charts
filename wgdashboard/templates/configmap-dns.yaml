@@ -1,0 +1,49 @@
+{{- if .Values.dns.enabled }}
+{{- $zone := .Values.dns.zone -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wgdashboard.fullname" . }}-dns
+  labels:
+    {{- include "wgdashboard.labels" . | nindent 4 }}
+data:
+  Corefile: |
+    # Made by the chart from the values (dns). Do not edit in the pod.
+    {{- range .Values.dns.views }}
+    {{ $zone }}:53 {
+        errors
+        view {{ .name }} {
+            expr {{ range $i, $c := .sources }}{{ if $i }} || {{ end }}incidr(client_ip(), '{{ $c }}'){{ end }}
+        }
+        hosts /etc/coredns/{{ .name }}.hosts {
+            fallthrough
+        }
+        # A name of the zone that is not in the list: NXDOMAIN (the zone file has no names).
+        file /etc/coredns/zone.db {{ $zone }}
+        cache 30
+    }
+    {{- end }}
+    # The clients that match no view.
+    {{ $zone }}:53 {
+        errors
+        template ANY ANY {
+            rcode REFUSED
+        }
+    }
+    .:53 {
+        errors
+        forward . {{ join " " .Values.dns.upstream }}
+        cache 30
+    }
+  zone.db: |
+    $ORIGIN {{ $zone }}.
+    @ 3600 IN SOA ns.{{ $zone }}. admin.{{ $zone }}. 1 7200 3600 1209600 60
+    @ 3600 IN NS ns.{{ $zone }}.
+    ns 3600 IN A 10.8.0.1
+  {{- range .Values.dns.views }}
+  {{ .name }}.hosts: |
+    {{- range .hosts }}
+    {{ .ip }} {{ join " " .names }}
+    {{- end }}
+  {{- end }}
+{{- end }}

@@ -131,6 +131,11 @@ persistence:
       - ReadWriteOnce
     storageClass: ""
 
+# Names that must resolve inside the pod. The image rewrites /etc/resolv.conf at the start
+# (global_dns, or 9.9.9.9 if empty), so the DNS of the cluster is not used. Example:
+# hostAliases: [{ip: "203.0.113.10", hostnames: ["id.example.com"]}]
+hostAliases: []
+
 podAnnotations: {}
 nodeSelector: {}
 tolerations: []

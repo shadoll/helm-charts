@@ -30,6 +30,10 @@ spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       {{- end }}
+      {{- with .Values.hostAliases }}
+      hostAliases:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- if or .Values.ipForward.enabled .Values.firewall.enabled .Values.oidc.enabled }}
       initContainers:
         {{- if .Values.ipForward.enabled }}

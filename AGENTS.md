@@ -45,8 +45,6 @@ Rule: databases and data stores (MariaDB, Redis, Postgres, Qdrant, Garage, Jelly
 
 The chart `wgdashboard` (VPN web interface) also uses `notify`: it is a network service that runs commands as root, and an update can break the VPN.
 
-The chart `wgdashboard` (VPN web interface) also uses `notify`: it is a network service that runs commands as root, and an update can break the VPN.
-
 The folder `watch/` holds version watches: a `Chart.yaml` with the annotations only, for things that are not charts of this repository (for example the image that a cluster manifest pins). Set `appVersion` there by hand to the deployed version.
 
 Sources of `version-source`: `github-release`, `github-sha`, `dockerhub-tags`, `dockerhub-tags-pattern`, `dockerhub-dev`, `ghcr-tags`, `ghcr-tags-build`, `pypi`.

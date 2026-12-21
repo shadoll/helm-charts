@@ -7,5 +7,5 @@ annotations:
   # Internet-facing network service that runs commands as root: an update can
   # break the VPN, and the project has many security fixes. Report only.
   update-mode: notify
-version: 0.3.0
+version: 0.3.1
 appVersion: "v4.3.5"

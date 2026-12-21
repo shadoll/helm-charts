@@ -187,6 +187,7 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
+              fails=0
               while true; do
                 now=$(date +%s); bad=""
                 for ip in $WATCH_PEERS; do
@@ -194,10 +195,14 @@ spec:
                   if [ -z "$hs" ] || [ "$hs" = 0 ] || [ $((now-hs)) -gt $MAX_AGE ]; then bad="$bad $ip"; fi
                 done
                 if [ -z "$bad" ]; then
+                  fails=0
                   curl -fsS -m 10 -X POST "$PUSH_URL" >/dev/null || echo "push failed"
                 else
-                  echo "handshake too old:$bad"
-                  curl -fsS -m 10 -X POST -G --data-urlencode "status=down" --data-urlencode "error=handshake too old:$bad" "$PUSH_URL" >/dev/null || echo "push failed"
+                  fails=$((fails+1))
+                  echo "handshake too old ($fails):$bad"
+                  if [ "$fails" -ge "$DOWN_AFTER" ]; then
+                    curl -fsS -m 10 -X POST -G --data-urlencode "status=down" --data-urlencode "error=handshake too old:$bad" "$PUSH_URL" >/dev/null || echo "push failed"
+                  fi
                 fi
                 sleep $INTERVAL
               done
@@ -206,6 +211,8 @@ spec:
               value: {{ join " " .Values.monitor.watchPeers | quote }}
             - name: MAX_AGE
               value: {{ .Values.monitor.maxAgeSeconds | quote }}
+            - name: DOWN_AFTER
+              value: {{ .Values.monitor.downAfterChecks | quote }}
             - name: INTERVAL
               value: {{ .Values.monitor.interval | quote }}
             - name: PUSH_URL

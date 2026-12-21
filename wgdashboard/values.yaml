@@ -47,6 +47,8 @@ wireguard:
   globalDns: ""
   # Name of the interface that the dashboard makes (the file /etc/wireguard/<name>.conf).
   interface: wg0
+  # Interfaces that the dashboard starts at its own start (the variable wg_autostart of the image).
+  autostart: ""
 
 database:
   # sqlite or postgresql

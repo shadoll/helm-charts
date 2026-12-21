@@ -87,6 +87,10 @@ spec:
               value: {{ .Values.web.port | quote }}
             - name: global_dns
               value: {{ .Values.wireguard.globalDns | quote }}
+            {{- if .Values.wireguard.autostart }}
+            - name: wg_autostart
+              value: {{ .Values.wireguard.autostart | quote }}
+            {{- end }}
             {{- if .Values.wireguard.publicEndpoint }}
             - name: public_ip
               value: {{ .Values.wireguard.publicEndpoint | quote }}

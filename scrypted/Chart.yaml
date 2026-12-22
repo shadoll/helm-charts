@@ -5,8 +5,8 @@ description: >-
   Deployment + Service + PVC + Ingress. The image tag is
   v<appVersion>-<image.variant>. The version is bumped automatically: update-mode is auto.
 type: application
-version: 0.2.0
-appVersion: "0.151.1"
+version: 0.2.1
+appVersion: "0.151.0"
 annotations:
   # The source is the image tags, not the GitHub releases. The upstream project publishes images
   # that have no GitHub release, and a GitHub "latest" release can have no image at all
@@ -14,3 +14,6 @@ annotations:
   version-source: ghcr-tags:koush/scrypted:^v[0-9]+\.[0-9]+\.[0-9]+-noble-lite$
   version-pattern: "s|^v||;s|-noble-lite$||"
   update-mode: auto
+  # 0.151.1 (and 0.150.0) exit at once with code 255 and no log on the node hd (arm64), checked
+  # 2026-12-22. 0.151.0 runs. The job skips this version. Remove the line when a newer version is tested.
+  version-exclude: "0.151.1"

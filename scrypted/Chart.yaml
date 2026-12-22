@@ -2,13 +2,15 @@ apiVersion: v2
 name: scrypted
 description: >-
   Scrypted camera platform (HomeKit Secure Video bridge). Own chart: one
-  Deployment + Service + PVC + Ingress. TEST chart: the image tag is set in
-  values. The version is not bumped automatically: update-mode is notify.
+  Deployment + Service + PVC + Ingress. The image tag is
+  v<appVersion>-<image.variant>. The version is bumped automatically: update-mode is auto.
 type: application
-version: 0.1.1
-appVersion: "0.148.5"
+version: 0.2.0
+appVersion: "0.151.1"
 annotations:
-  version-source: github-release:koush/scrypted
-  version-pattern: "s|^v||"
-  # The camera platform can break at an update. Report only. Set image.tag by hand.
-  update-mode: notify
+  # The source is the image tags, not the GitHub releases. The upstream project publishes images
+  # that have no GitHub release, and a GitHub "latest" release can have no image at all
+  # (v0.149.1 has none). Only a tag that exists as an image can be deployed.
+  version-source: ghcr-tags:koush/scrypted:^v[0-9]+\.[0-9]+\.[0-9]+-noble-lite$
+  version-pattern: "s|^v||;s|-noble-lite$||"
+  update-mode: auto

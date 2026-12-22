@@ -2,7 +2,9 @@
 image:
   repository: ghcr.io/koush/scrypted
   # Docker Hub / ghcr tags: v<version>-noble-lite, -noble-full, ...
-  tag: "v0.148.5-noble-lite"
+  # Empty tag: the image tag is v<Chart.appVersion>-<variant>.
+  tag: ""
+  variant: noble-lite
   pullPolicy: IfNotPresent
 
 timezone: "Europe/Kyiv"

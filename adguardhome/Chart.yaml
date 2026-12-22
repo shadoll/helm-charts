@@ -2,8 +2,8 @@ apiVersion: v2
 name: adguardhome
 description: AdGuard Home DNS server Helm chart
 type: application
-version: 0.1.12
-appVersion: "1.0.2"
+version: 0.1.13
+appVersion: "1.0.3"
 annotations:
   version-source: github-release:AdguardTeam/AdGuardHome
   version-pattern: "s|^v||"

@@ -43,6 +43,8 @@ Each chart has an update mode, set by the annotation `update-mode` in `Chart.yam
 
 Rule: databases and data stores (MariaDB, Redis, Postgres, Qdrant, Garage, Jellyfin) use `notify`, in every cluster.
 
+Exception: `postgres-mcp` (an MCP server for Postgres, not a data store) uses `auto`, by decision of the owner. Its readiness probe shows a version that does not open the port.
+
 The chart `wgdashboard` (VPN web interface) also uses `notify`: it is a network service that runs commands as root, and an update can break the VPN.
 
 The folder `watch/` holds version watches: a `Chart.yaml` with the annotations only, for things that are not charts of this repository (for example the image that a cluster manifest pins). Set `appVersion` there by hand to the deployed version.

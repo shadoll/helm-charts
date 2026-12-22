@@ -16,8 +16,18 @@ port: 9092
 existingSecret: ""
 secretConfigKey: "config.json"
 
+# The server refuses to start the streamable transport without a key. The key is the
+# value that the reverse proxy sends in the header "Authorization: Bearer <key>".
+# Users sign in at the proxy (Pocket ID), not at the server.
+apiKey:
+  # Name of a Secret that holds the key.
+  existingSecret: ""
+  secretKey: "api-key"
+
 env:
-  TRANSPORT_MODE: "sse"
+  TRANSPORT_MODE: "streamable"
+  # Scopes of the key. A write needs db:write. Each connection can still be read_only in the config.
+  DB_MCP_API_SCOPES: "db:read,db:write"
   SERVER_PORT: "9092"
   LOG_LEVEL: "info"
   CONFIG_PATH: "/app/config.json"

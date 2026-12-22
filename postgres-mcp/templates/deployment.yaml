@@ -48,10 +48,27 @@ spec:
             - name: {{ $key }}
               value: {{ $value | quote }}
             {{- end }}
+            - name: DB_MCP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "apiKey.existingSecret is required" .Values.apiKey.existingSecret }}
+                  key: {{ .Values.apiKey.secretKey }}
             {{- if .Values.auditLog.enabled }}
             - name: DB_MCP_AUDIT_LOG
               value: {{ .Values.auditLog.path | quote }}
             {{- end }}
+          # A version that connects to the databases but never opens the port
+          # (seen in 1.13 and 1.14) stays NotReady instead of looking healthy.
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
           volumeMounts:
             {{- if .Values.existingSecret }}
             - name: db-config

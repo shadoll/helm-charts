@@ -25,6 +25,11 @@ secretKeys:
 #    "Client":{"Provider":{"client_id":"","client_secret":"","issuer":""}}}
 # WARNING: the dashboard gives the admin role to EVERY user that the provider lets in.
 # Limit the client at the provider to a small group.
+# Client portal of the dashboard (the peer users sign up and see their own peers).
+# false: the init container sets [Clients] enable and sign_up to false at each start.
+clientPortal:
+  enabled: false
+
 oidc:
   enabled: false
   existingSecret: ""

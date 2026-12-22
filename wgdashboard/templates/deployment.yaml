@@ -37,7 +37,7 @@ spec:
       hostAliases:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or .Values.ipForward.enabled .Values.firewall.enabled .Values.oidc.enabled }}
+      {{- if or .Values.ipForward.enabled .Values.firewall.enabled .Values.oidc.enabled (not .Values.clientPortal.enabled) }}
       initContainers:
         {{- if .Values.ipForward.enabled }}
         - name: ip-forward
@@ -63,6 +63,22 @@ spec:
             - name: oidc
               mountPath: /oidc
               readOnly: true
+        {{- end }}
+        {{- if not .Values.clientPortal.enabled }}
+        # Turn the client portal (the sign-up and the login of the peer users) off at each start.
+        - name: disable-client-portal
+          image: {{ .Values.oidc.image }}
+          command:
+            - sh
+            - -c
+            - |
+              f=/data/wg-dashboard.ini
+              [ -f "$f" ] || exit 0
+              sed -i '/^\[Clients\]/,/^\[/{s/^enable *=.*/enable = false/;s/^sign_up *=.*/sign_up = false/}' "$f"
+              grep -A2 '^\[Clients\]' "$f"
+          volumeMounts:
+            - name: data
+              mountPath: /data
         {{- end }}
         {{- if .Values.firewall.enabled }}
         - name: firewall

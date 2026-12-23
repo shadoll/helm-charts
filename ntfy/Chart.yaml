@@ -2,8 +2,8 @@ apiVersion: v2
 name: ntfy
 description: ntfy push notification server Helm chart
 type: application
-version: 0.1.25
-appVersion: "2.38.4"
+version: 0.1.26
+appVersion: "2.39.0"
 annotations:
   version-source: github-release:binwiederhier/ntfy
   # Not deployed in any cluster. Keep the chart fresh, send no report.

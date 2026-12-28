@@ -34,18 +34,26 @@ data:
     {{- $g := . }}
     {{- range $s := $g.sources }}
     {{- range $d := $g.destinations }}
-    -A WGD-FW -i {{ $wg }} -s {{ $s }} -d {{ $d }} -m comment --comment "{{ $g.name }}" -j ACCEPT
+    -A WGD-FW -i {{ $wg }} -s {{ $s }} -d {{ $d }} -m comment --comment "{{ $g.name }}" -j {{ $g.action | default "ACCEPT" }}
     {{- end }}
     {{- end }}
     {{- end }}
     -A WGD-FW -j DROP
     COMMIT
-    {{- if .Values.firewall.nat }}
+    {{- if or .Values.firewall.nat .Values.firewall.dnat }}
     *nat
     :PREROUTING ACCEPT [0:0]
     :INPUT ACCEPT [0:0]
     :OUTPUT ACCEPT [0:0]
     :POSTROUTING ACCEPT [0:0]
+    {{- range .Values.firewall.dnat }}
+    {{- $d := . }}
+    {{- range $s := $d.sources }}
+    {{- range $p := $d.ports }}
+    -A PREROUTING -i {{ $wg }} -s {{ $s }} -d {{ $d.address }}/32 -p tcp --dport {{ $p }} -j DNAT --to-destination {{ $d.to }}
+    {{- end }}
+    {{- end }}
+    {{- end }}
     {{- range .Values.firewall.nat }}
     {{- $n := . }}
     {{- range $s := $n.sources }}

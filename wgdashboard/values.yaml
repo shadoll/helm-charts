@@ -97,6 +97,14 @@ firewall:
     - interface: net1
       sources:
         - 10.8.0.0/22
+  # DNAT: TCP ports of an address of the VPN that go to another address (for example an
+  # address of the node). Give the destination to a group, and NAT it, too.
+  dnat: []
+  #  - address: 10.8.0.1
+  #    to: 10.42.0.1
+  #    ports: [22, 6443]
+  #    sources: ["10.8.0.240/28"]
+  # groups[].action: ACCEPT (default) or DROP. The first rule that matches is used.
   # groups[].sources: the source addresses (the peers). groups[].destinations: the
   # networks or hosts that the sources reach.
   groups: []

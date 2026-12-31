@@ -49,6 +49,19 @@ The chart `wgdashboard` (VPN web interface) also uses `notify`: it is a network 
 
 The folder `watch/` holds version watches: a `Chart.yaml` with the annotations only, for things that are not charts of this repository (for example the image that a cluster manifest pins). Set `appVersion` there by hand to the deployed version.
 
+#### Update procedure for `notify` apps and watches
+
+The deployed version is set in `k3s` (the HelmRelease, the manifest or the image tag). The report reads only `appVersion` in this repository. The two places must show the same version after each update. Use these steps:
+
+1. Read the release notes of the new version. Check for breaking changes and for a data migration.
+2. Take a backup first for a data store (see `just backup create <app>` in `k3s`).
+3. In `k3s`, change the pinned version: the chart version (and the image tag, if the values set it) in the `helmrelease.yaml`, or the tag in the manifest. Commit and push. Flux deploys it.
+4. Wait until the rollout ends. Check the pods, the HelmRelease state and the service. A `hostPort` or a volume can block a rolling update. Set the update strategy of the chart if needed.
+5. In the same task, set `appVersion` in `watch/<app>/Chart.yaml` (or in `<app>/Chart.yaml` for a chart of this repository) to the deployed version. `git pull --rebase`, commit and push. The bot also commits here each day.
+6. Do not finish the task before step 5. A missing step 5 gives a false report: the app stays in the daily message after the update.
+
+The watch folder names the place of the deployed version in its `description`. Known places: AgentGateway `clusters/hc/mcp/agentgateway/helmrelease.yaml`; Qdrant `clusters/hc/apps/qdrant/helmrelease.yaml`; Traefik `clusters/hc/traefik/helmrelease.yaml` and `clusters/rh/traefik/helmrelease.yaml` (the chart version differs from the Traefik version; set both clusters).
+
 Sources of `version-source`: `github-release`, `github-sha`, `dockerhub-tags`, `dockerhub-tags-pattern`, `dockerhub-dev`, `ghcr-tags`, `ghcr-tags-build`, `pypi`.
 
 Not tracked on purpose: the apps of the owner (`shamon`, `shatore`, `shamess`, `cv`, `hub`, `dalnoboy`, `shkafnik`, `vintage`, the images `redmine-mcp`, `jira-redmine-proxy`, `mcp-key-guard`), the charts that Flux updates by itself (`vmagent`, `victoria-metrics-k8s-stack`: the version range `>=0.1.0`), and base images such as `nginx:alpine`, `python`, `socat`, `postgres:16-alpine`. The timemachine image has the tag `smb` only. The charts `ntfy`, `uptime-kuma` and `qdrant-mcp` are not deployed (`silent`).

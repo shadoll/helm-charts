@@ -2,8 +2,8 @@ apiVersion: v2
 name: qdrant-mcp
 description: MCP server exposing a Qdrant collection as agent-memory tools (store/find)
 type: application
-version: 0.1.0
-appVersion: "0.8.1"
+version: 0.1.1
+appVersion: "0.9.0"
 annotations:
   version-source: github-release:qdrant/mcp-server-qdrant
   # Not deployed in any cluster. Keep the chart fresh, send no report.

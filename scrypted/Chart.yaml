@@ -5,8 +5,8 @@ description: >-
   Deployment + Service + PVC + Ingress. The image tag is
   v<appVersion>-<image.variant>. The version is bumped automatically: update-mode is auto.
 type: application
-version: 0.2.1
-appVersion: "0.151.0"
+version: 0.2.2
+appVersion: "0.151.3"
 annotations:
   # The source is the image tags, not the GitHub releases. The upstream project publishes images
   # that have no GitHub release, and a GitHub "latest" release can have no image at all

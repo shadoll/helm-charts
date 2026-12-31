@@ -51,16 +51,21 @@ The folder `watch/` holds version watches: a `Chart.yaml` with the annotations o
 
 #### Update procedure for `notify` apps and watches
 
-The deployed version is set in `k3s` (the HelmRelease, the manifest or the image tag). The report reads only `appVersion` in this repository. The two places must show the same version after each update. Use these steps:
+One place holds the deployed version. The daily report and the update use the same place.
+
+- Own chart (a folder in this repository): the place is `appVersion` and `version` in its `Chart.yaml`. Flux deploys the new chart version.
+- Third-party chart or manifest (Traefik, Qdrant, AgentGateway): the place is the file in the repository `k3s`. Set the version in two fields: the chart version (or the image tag) and the label `app.kubernetes.io/version` in the metadata of the HelmRelease. The folder `watch/<app>/` has the annotation `deployed-in` with the paths of these files (comma separated). The report reads the label from the files and compares it with the upstream version. Do not write a version in the watch file.
+- Things that are not charts (Flux, CNPG, Multus, Sealed Secrets, k3s and others): `watch/<app>/Chart.yaml` still has `appVersion` that is set by hand. Move them to `deployed-in` when the file in `k3s` has the label.
+
+Steps:
 
 1. Read the release notes of the new version. Check for breaking changes and for a data migration.
-2. Take a backup first for a data store (see `just backup create <app>` in `k3s`).
-3. In `k3s`, change the pinned version: the chart version (and the image tag, if the values set it) in the `helmrelease.yaml`, or the tag in the manifest. Commit and push. Flux deploys it.
-4. Wait until the rollout ends. Check the pods, the HelmRelease state and the service. A `hostPort` or a volume can block a rolling update. Set the update strategy of the chart if needed.
-5. In the same task, set `appVersion` in `watch/<app>/Chart.yaml` (or in `<app>/Chart.yaml` for a chart of this repository) to the deployed version. `git pull --rebase`, commit and push. The bot also commits here each day.
-6. Do not finish the task before step 5. A missing step 5 gives a false report: the app stays in the daily message after the update.
+2. Take a backup first for a data store (`just backup create <app>` in `k3s`).
+3. Change the version in the place above. Commit and push.
+4. Run `just app verify <app> <contexts>` in `k3s` (for example `just app verify traefik hc,rh`). The command checks: the file is pushed, the HelmRelease is Ready, the deployed chart version is the pinned one, every pod is ready and runs an image with the new version, restarts, warnings.
+5. The update is finished only when `verify` shows VERIFIED. Fix the cause and run it again when it shows FAILED. A `hostPort` or a volume can block a rolling update: set the update strategy of the chart.
 
-The watch folder names the place of the deployed version in its `description`. Known places: AgentGateway `clusters/hc/mcp/agentgateway/helmrelease.yaml`; Qdrant `clusters/hc/apps/qdrant/helmrelease.yaml`; Traefik `clusters/hc/traefik/helmrelease.yaml` and `clusters/rh/traefik/helmrelease.yaml` (the chart version differs from the Traefik version; set both clusters).
+The CI job reads `k3s` with a read-only deploy key (secret `K3S_DEPLOY_KEY`, key "helm-charts CI (read only)" in the repository `k3s`). A watch with `deployed-in` and no files gives an error in the daily message.
 
 Sources of `version-source`: `github-release`, `github-sha`, `dockerhub-tags`, `dockerhub-tags-pattern`, `dockerhub-dev`, `ghcr-tags`, `ghcr-tags-build`, `pypi`.
 

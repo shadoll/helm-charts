@@ -14,6 +14,13 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Checkout k3s (read only, for the deployed versions)
+        uses: actions/checkout@v4
+        with:
+          repository: shadoll/k3s
+          ssh-key: ${{ secrets.K3S_DEPLOY_KEY }}
+          path: .k3s-readonly
+
       - name: Set up Environment
         run: |
           sudo apt-get update
@@ -22,6 +29,7 @@ jobs:
       - name: Run Update Script
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          K3S_DIR: ${{ github.workspace }}/.k3s-readonly
         run: |
           chmod +x scripts/update-charts.sh
           ./scripts/update-charts.sh
@@ -76,7 +84,7 @@ jobs:
             MESSAGE=$(printf '🚀 Updated automatically (update-mode: auto)\n%s\n\nView changes: https://github.com/shadoll/helm-charts/commits/main' "$(cat update_summary.txt)")
           fi
           if [ -f pending_summary.txt ]; then
-            PENDING=$(printf 'ℹ️ New versions, not updated (update-mode: notify)\n%s\n\nUpdate appVersion in the Chart.yaml by hand when ready. This message repeats each day until then.' "$(cat pending_summary.txt)")
+            PENDING=$(printf 'ℹ️ New versions, not updated (update-mode: notify)\n%s\n\nUpdate the version in the repository k3s when ready (see AGENTS.md, update procedure). This message repeats each day until then.' "$(cat pending_summary.txt)")
             if [ -n "$MESSAGE" ]; then
               MESSAGE=$(printf '%s\n\n%s' "$MESSAGE" "$PENDING")
             else

@@ -3,9 +3,9 @@ name: watch-agentgateway
 description: Version watch only (not a chart). AgentGateway on the cluster hc.
 type: application
 version: 0.0.0
-# Set appVersion by hand to the deployed version.
-appVersion: "1.8.1"
+# The deployed version is read from the files of k3s that deployed-in names.
 annotations:
+  deployed-in: "clusters/hc/mcp/agentgateway/helmrelease.yaml"
   version-source: github-release:agentgateway/agentgateway
   version-pattern: "s|^v||"
   # Report only.

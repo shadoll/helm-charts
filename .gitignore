@@ -33,3 +33,6 @@ update_summary.txt
 errors_summary.txt
 pending_summary.txt
 silent_summary.txt
+
+# Read-only copy of k3s in CI
+.k3s-readonly/

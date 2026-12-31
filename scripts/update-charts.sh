@@ -182,6 +182,37 @@ for chart_dir in "$REPO_ROOT"/*/ "$REPO_ROOT"/watch/*/; do
         continue
     fi
 
+    # deployed-in: the deployed version is not kept in this Chart.yaml. It is the label or annotation
+    # app.kubernetes.io/version in the listed files of the repository k3s (paths relative to K3S_DIR,
+    # separated by commas). All files must show the same version.
+    deployed_in=$(grep -E '^  deployed-in:' "$chart_yaml" | sed -E 's/^  deployed-in:[[:space:]]*"?([^"]*)"?[[:space:]]*$/\1/' || true)
+    if [ -n "$deployed_in" ]; then
+        if [ -z "$K3S_DIR" ] || [ ! -d "$K3S_DIR" ]; then
+            echo "  Error: K3S_DIR is not set, cannot read the deployed version."
+            ERRORS_FOUND="$ERRORS_FOUND\n- **$chart_name**: the k3s files are not available (deployed-in)"
+            continue
+        fi
+        deployed_versions=""
+        deployed_fail=""
+        for rel in ${deployed_in//,/ }; do
+            dv=$(grep -E 'app\.kubernetes\.io/version:' "$K3S_DIR/$rel" 2>/dev/null | head -1 | sed -E 's/.*version:[[:space:]]*"?([^" ]+)"?.*/\1/')
+            if [ -z "$dv" ]; then
+                deployed_fail="no app.kubernetes.io/version in $rel"
+                break
+            fi
+            deployed_versions="$deployed_versions $(apply_pattern "$dv" "$source_pattern")"
+        done
+        if [ -z "$deployed_fail" ] && [ "$(echo $deployed_versions | tr ' ' '\n' | sort -u | wc -l | tr -d ' ')" != "1" ]; then
+            deployed_fail="the files show different versions:$deployed_versions"
+        fi
+        if [ -n "$deployed_fail" ]; then
+            echo "  Error: $deployed_fail"
+            ERRORS_FOUND="$ERRORS_FOUND\n- **$chart_name**: $deployed_fail"
+            continue
+        fi
+        current_app_version=$(echo $deployed_versions | cut -d' ' -f1)
+    fi
+
     # Fetch and clean latest
     echo "  Source image: $source_type"
     if ! latest_raw=$(fetch_latest "${source_type%%:*}" "${source_type#*:}" 2>&1); then

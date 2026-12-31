@@ -54,7 +54,7 @@ The folder `watch/` holds version watches: a `Chart.yaml` with the annotations o
 One place holds the deployed version. The daily report and the update use the same place.
 
 - Own chart (a folder in this repository): the place is `appVersion` and `version` in its `Chart.yaml`. Flux deploys the new chart version.
-- Third-party chart or manifest (Traefik, Qdrant, AgentGateway): the place is the file in the repository `k3s`. Set the version in two fields: the chart version (or the image tag) and the label `app.kubernetes.io/version` in the metadata of the HelmRelease. The folder `watch/<app>/` has the annotation `deployed-in` with the paths of these files (comma separated). The report reads the label from the files and compares it with the upstream version. Do not write a version in the watch file.
+- Third-party chart or manifest (Traefik, Qdrant): the place is the file in the repository `k3s`. Set the version in two fields: the chart version (or the image tag) and the label `app.kubernetes.io/version` in the metadata of the HelmRelease. The folder `watch/<app>/` has the annotation `deployed-in` with the paths of these files (comma separated). The report reads the label from the files and compares it with the upstream version. Do not write a version in the watch file.
 - Things that are not charts (Flux, CNPG, Multus, Sealed Secrets, k3s and others): `watch/<app>/Chart.yaml` still has `appVersion` that is set by hand. Move them to `deployed-in` when the file in `k3s` has the label.
 
 Steps:

@@ -69,7 +69,7 @@ The CI job reads `k3s` with a read-only deploy key (secret `K3S_DEPLOY_KEY`, key
 
 Sources of `version-source`: `github-release`, `github-sha`, `dockerhub-tags`, `dockerhub-tags-pattern`, `dockerhub-dev`, `ghcr-tags`, `ghcr-tags-build`, `pypi`.
 
-Not tracked on purpose: the apps of the owner (`shamon`, `shatore`, `shamess`, `cv`, `hub`, `dalnoboy`, `shkafnik`, `vintage`, the images `redmine-mcp`, `jira-redmine-proxy`, `mcp-key-guard`), the charts that Flux updates by itself (`vmagent`, `victoria-metrics-k8s-stack`: the version range `>=0.1.0`), and base images such as `nginx:alpine`, `python`, `socat`, `postgres:16-alpine`. The timemachine image has the tag `smb` only. The charts `ntfy`, `uptime-kuma` and `qdrant-mcp` are not deployed (`silent`).
+Not tracked on purpose: the apps of the owner (`shamon`, `shatore`, `shamess`, `cv`, `hub`, `dalnoboy`, `shkafnik`, `vintage`, the images `redmine-mcp`, `jira-redmine-proxy`, `mcp-key-guard`), the charts that Flux updates by itself (`agentgateway`: range `>=1.8.1 <2.0.0` since 2026-12-31, `vmagent`, `victoria-metrics-k8s-stack`: the version range `>=0.1.0`), and base images such as `nginx:alpine`, `python`, `socat`, `postgres:16-alpine`. The timemachine image has the tag `smb` only. The charts `ntfy`, `uptime-kuma` and `qdrant-mcp` are not deployed (`silent`).
 
 The daily Signal message has two parts: charts updated automatically, and charts with a new version in `notify` mode.
 

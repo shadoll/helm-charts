@@ -1,7 +1,9 @@
 # Default values for the Scrypted Helm chart (test deployment)
 image:
-  repository: ghcr.io/koush/scrypted
-  # Docker Hub / ghcr tags: v<version>-noble-lite, -noble-full, ...
+  # Docker Hub, not ghcr: the ghcr tag v<version>-noble-lite is overwritten by the router image (systemd,
+  # /sbin/init) that the upstream workflow pushes with the same tag. That image exits at once on start.
+  repository: docker.io/koush/scrypted
+  # Tags: v<version>-noble-lite, -noble-full, ...
   # Empty tag: the image tag is v<Chart.appVersion>-<variant>.
   tag: ""
   variant: noble-lite
